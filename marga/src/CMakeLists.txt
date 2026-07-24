@@ -21,13 +21,17 @@ if (NOT verilator_FOUND)
 endif()
 
 set (CMAKE_C_FLAGS "-O3 -g -Wall -Werror -std=c11")
-set (CMAKE_CXX_FLAGS "-O3 -g -Wall -Werror -std=c++17")
+# -Wno-maybe-uninitialized: Verilator's bundled verilated_fst_c.cpp triggers a
+# spurious maybe-uninitialized warning under recent GCC; that file is outside
+# our source tree so we cannot fix it. Downgrade the class so -Werror still
+# guards our own code.
+set (CMAKE_CXX_FLAGS "-O3 -g -Wall -Werror -Wno-maybe-uninitialized -std=c++17")
 
 # # For debugging only
 # set (CMAKE_C_FLAGS "-O0 -g -Wall -std=c11")
 # set (CMAKE_CXX_FLAGS "-O0 -g -Wall -std=c++17")
 
-set(SERVER_PATH "../../marcos_server/src")
+set(SERVER_PATH "../../server/src")
 set(SERVER_SRC	${SERVER_PATH}/hardware.cpp
 		${SERVER_PATH}/iface.cpp
 		${SERVER_PATH}/mpack/mpack.c)
@@ -43,7 +47,7 @@ target_include_directories(marga_sim PRIVATE ${SERVER_PATH} "./")
 
 verilate(marga_sim
 	INCLUDE_DIRS "../hdl"
-	VERILATOR_ARGS -Wall -Wno-UNUSED -Wno-PINCONNECTEMPTY -Wno-PINMISSING -Wno-PROCASSINIT --cc -O3 --threads ${VERILATOR_THREADS} --trace-fst --trace-depth 4
+	VERILATOR_ARGS -Wall -Wno-UNUSED -Wno-PINCONNECTEMPTY -Wno-PINMISSING --cc -O3 --threads ${VERILATOR_THREADS} --trace-fst --trace-depth 4
 	OPT_SLOW -Wno-bitwise-instead-of-logical -Wno-unused-variable -Wno-unused-but-set-variable
 	OPT_FAST -Wno-bitwise-instead-of-logical -Wno-unused-variable -Wno-unused-but-set-variable
 	SOURCES ../hdl/marga_model.sv)
