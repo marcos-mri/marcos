@@ -8,58 +8,39 @@ jobs:
     name: test_marga_model.py
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        # Login shell so the micromamba env is auto-activated and
+        # VERILATOR_ROOT etc. are exported for every step below.
+        shell: bash -el {0}
+
     env:
       # Force a non-interactive matplotlib backend for CI (no display available).
       MPLBACKEND: Agg
       DEBIAN_FRONTEND: noninteractive
-      # Verilator version to build from source. Bump this to pull in newer
-      # Verilator (and update the cache key implicitly, since it's part of it).
-      VERILATOR_VERSION: "5.050"
-      VERILATOR_PREFIX: "/opt/verilator"
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install system dependencies (cmake, build tools, Verilator build deps)
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake \
-            build-essential \
-            psmisc \
-            util-linux \
-            git \
-            autoconf \
-            flex \
-            bison \
-            help2man \
-            libfl-dev \
-            libfl2 \
-            zlib1g \
-            zlib1g-dev
+            cmake build-essential psmisc util-linux
 
-      - name: Cache Verilator install
-        id: cache-verilator
-        uses: actions/cache@v4
+      - name: Install Verilator from conda-forge
+        # conda-forge ships prebuilt Verilator binaries for Linux, so this
+        # takes seconds instead of the ~4 minutes it takes to build 5.050
+        # from source. Also sets VERILATOR_ROOT via the env's activation
+        # scripts, which the marga CMakeLists.txt uses in find_package().
+        uses: mamba-org/setup-micromamba@v2
         with:
-          path: ${{ env.VERILATOR_PREFIX }}
-          key: verilator-${{ env.VERILATOR_VERSION }}-${{ runner.os }}-v1
-
-      - name: Build and install Verilator from source
-        if: steps.cache-verilator.outputs.cache-hit != 'true'
-        run: |
-          set -euxo pipefail
-          git clone --depth 1 --branch "v${VERILATOR_VERSION}" \
-            https://github.com/verilator/verilator.git /tmp/verilator-src
-          cd /tmp/verilator-src
-          autoconf
-          ./configure --prefix="${VERILATOR_PREFIX}"
-          make -j"$(nproc)"
-          sudo make install
-
-      - name: Add Verilator to PATH
-        run: echo "${VERILATOR_PREFIX}/bin" >> "$GITHUB_PATH"
+          environment-name: ci
+          create-args: >-
+            verilator=5.050
+          init-shell: bash
+          cache-environment: true
 
       - name: Report tool versions
         run: |
