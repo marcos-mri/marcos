@@ -17,15 +17,23 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install system dependencies (verilator, cmake, build tools)
+      - name: Install system dependencies (cmake, build tools)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            verilator \
             cmake \
             build-essential \
             psmisc \
             util-linux
+
+      - name: Install Verilator
+        # Use a maintained action that downloads a prebuilt Verilator binary,
+        # so CI runs against a modern release instead of whatever version is
+        # frozen into the Ubuntu apt repositories (currently ~5.020 on
+        # ubuntu-24.04). Pin an explicit version for reproducibility.
+        uses: veryl-lang/setup-verilator@v1
+        with:
+          version: "5.050"
 
       - name: Report tool versions
         run: |
