@@ -4,13 +4,10 @@
     "dockerfile": "Dockerfile",
     "context": ".",
     "args": {
-      "PIXI_VERSION": "0.64.0"
+      "PIXI_VERSION": "0.74.0"
     }
   },
 
-  // marcos_client talks to marcos_server over TCP -- either a Red Pitaya on the
-  // LAN or a local marga/marcos_server simulator -- so share the host network
-  // for easy connectivity.
   "runArgs": ["--network=host"],
 
   "features": {

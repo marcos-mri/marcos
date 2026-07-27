@@ -9,22 +9,17 @@ sudo chown "$USER" .pixi
 # local setup. It is sourced when running in the devcontainer.
 parent_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")"/.. && pwd)"
 if [[ ! -f "$parent_dir/.envrc" ]]; then
-    cat <<-'EOF' >"$parent_dir/.envrc"
-	# shellcheck shell=bash
+	cat <<-'EOF' >"$parent_dir/.envrc"
+		# shellcheck shell=bash
 
-	# This file is excluded from git and is a place to set environment
-	# variables that are specific to your local setup. It is sourced when
-	# running in the devcontainer.
+		# This file is excluded from git and is a place to set environment
+		# variables that are specific to your local setup. It is sourced when
+		# running in the devcontainer.
 
-	# Host of the Red Pitaya to connect to:
-	# export MARCOS_RP_HOST="rp-f0xxxx.local"
+		# Host of the Red Pitaya to connect to:
+		# export MARCOS_RP_HOST="rp-f0xxxx.local"
 	EOF
 fi
 
 # Install the pixi environment (toolchain + client runtime dependencies).
 pixi install
-
-# Install pre-commit hooks if a configuration is present.
-if [[ -f "$parent_dir/.pre-commit-config.yaml" ]]; then
-    pixi run pre-commit install
-fi
