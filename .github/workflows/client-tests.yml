@@ -12,28 +12,54 @@ jobs:
       # Force a non-interactive matplotlib backend for CI (no display available).
       MPLBACKEND: Agg
       DEBIAN_FRONTEND: noninteractive
+      # Verilator version to build from source. Bump this to pull in newer
+      # Verilator (and update the cache key implicitly, since it's part of it).
+      VERILATOR_VERSION: "5.050"
+      VERILATOR_PREFIX: "/opt/verilator"
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install system dependencies (cmake, build tools)
+      - name: Install system dependencies (cmake, build tools, Verilator build deps)
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake \
             build-essential \
             psmisc \
-            util-linux
+            util-linux \
+            git \
+            autoconf \
+            flex \
+            bison \
+            help2man \
+            libfl-dev \
+            libfl2 \
+            zlib1g \
+            zlib1g-dev
 
-      - name: Install Verilator
-        # Use a maintained action that downloads a prebuilt Verilator binary,
-        # so CI runs against a modern release instead of whatever version is
-        # frozen into the Ubuntu apt repositories (currently ~5.020 on
-        # ubuntu-24.04). Pin an explicit version for reproducibility.
-        uses: veryl-lang/setup-verilator@v1
+      - name: Cache Verilator install
+        id: cache-verilator
+        uses: actions/cache@v4
         with:
-          version: "5.050"
+          path: ${{ env.VERILATOR_PREFIX }}
+          key: verilator-${{ env.VERILATOR_VERSION }}-${{ runner.os }}-v1
+
+      - name: Build and install Verilator from source
+        if: steps.cache-verilator.outputs.cache-hit != 'true'
+        run: |
+          set -euxo pipefail
+          git clone --depth 1 --branch "v${VERILATOR_VERSION}" \
+            https://github.com/verilator/verilator.git /tmp/verilator-src
+          cd /tmp/verilator-src
+          autoconf
+          ./configure --prefix="${VERILATOR_PREFIX}"
+          make -j"$(nproc)"
+          sudo make install
+
+      - name: Add Verilator to PATH
+        run: echo "${VERILATOR_PREFIX}/bin" >> "$GITHUB_PATH"
 
       - name: Report tool versions
         run: |
