@@ -29,16 +29,25 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             cmake build-essential psmisc util-linux
 
-      - name: Install Verilator from conda-forge
+      - name: Install Verilator and Python dependencies from conda-forge
         # conda-forge ships prebuilt Verilator binaries for Linux, so this
         # takes seconds instead of the ~4 minutes it takes to build 5.050
         # from source. Also sets VERILATOR_ROOT via the env's activation
         # scripts, which the marga CMakeLists.txt uses in find_package().
+        #
+        # Python and the test-side dependencies live in the same env so
+        # everything sees a consistent toolchain (the login shell above
+        # activates this env for all subsequent steps).
         uses: mamba-org/setup-micromamba@v2
         with:
           environment-name: ci
           create-args: >-
+            python=3.11
             verilator=5.050
+            numpy
+            matplotlib
+            msgpack-python
+            beartype
           init-shell: bash
           cache-environment: true
 
@@ -47,17 +56,7 @@ jobs:
           verilator --version
           cmake --version
           gcc --version
-          python3 --version
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install numpy matplotlib msgpack beartype
+          python --version
 
       - name: Configure client local_config.py
         run: |
