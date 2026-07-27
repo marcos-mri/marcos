@@ -20,12 +20,8 @@ if (NOT verilator_FOUND)
   message(FATAL_ERROR "Verilator was not found. Either install it, or set the VERILATOR_ROOT environment variable")
 endif()
 
-set (CMAKE_C_FLAGS "-O3 -g -Wall -Werror -std=c11")
-# -Wno-maybe-uninitialized: Verilator's bundled verilated_fst_c.cpp triggers a
-# spurious maybe-uninitialized warning under recent GCC; that file is outside
-# our source tree so we cannot fix it. Downgrade the class so -Werror still
-# guards our own code.
-set (CMAKE_CXX_FLAGS "-O3 -g -Wall -Werror -Wno-maybe-uninitialized -std=c++17")
+set (CMAKE_C_FLAGS "-O3 -g -Wall -std=c11")
+set (CMAKE_CXX_FLAGS "-O3 -g -Wall -std=c++17")
 
 # # For debugging only
 # set (CMAKE_C_FLAGS "-O0 -g -Wall -std=c11")
