@@ -154,7 +154,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ty-0.0.3-h4e94fc0_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/ukkonen-1.1.0-py314h9891dd4_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/unicodedata2-17.0.1-py314h5bd0f2a_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/verilator-5.050-h10c590a_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-64/verilator-5.048-h10c590a_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/wayland-1.25.0-hd6090a7_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xcb-util-0.4.1-h4f16b4b_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/xcb-util-cursor-0.1.6-hb03c661_0.conda
@@ -186,6 +186,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zlib-ng-2.3.3-hceb46e0_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_6.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/beartype-0.22.9-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.6.17-hbd8a1cb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/cfgv-3.5.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda
@@ -365,7 +366,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/ty-0.0.3-h1339683_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/ukkonen-1.1.0-py314hd7d8586_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/unicodedata2-17.0.1-py314h51f160d_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/verilator-5.050-h7a6372b_0.conda
+      - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/verilator-5.048-h7a6372b_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/wayland-1.25.0-h4f8a99f_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/xcb-util-0.4.1-hca56bd8_2.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/xcb-util-cursor-0.1.6-he30d5cf_0.conda
@@ -397,6 +398,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zlib-ng-2.3.3-ha7cb516_1.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zstd-1.5.7-h85ac4a6_6.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/_python_abi3_support-1.0-hd8ed1ab_2.conda
+      - conda: https://conda.anaconda.org/conda-forge/noarch/beartype-0.22.9-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.6.17-hbd8a1cb_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/cfgv-3.5.0-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/colorama-0.4.6-pyhd8ed1ab_1.conda
@@ -2239,9 +2241,9 @@ packages:
   license_family: Apache
   size: 409562
   timestamp: 1770909102180
-- conda: https://conda.anaconda.org/conda-forge/linux-64/verilator-5.050-h10c590a_0.conda
-  sha256: 8372089012da37f864e4e8ac88c6c20c3fccad00e1788965f268f0c47c0fb584
-  md5: 546518e0995dc68b981b17a3c93afc6c
+- conda: https://conda.anaconda.org/conda-forge/linux-64/verilator-5.048-h10c590a_1.conda
+  sha256: 9d3e7627f3a277455b266675cf4c2c6e19921b4cb90e88383f00c3189aa4346d
+  md5: 5c323fcb966e836748affe05e22a2d91
   depends:
   - __glibc >=2.17,<3.0.a0
   - flex >=2.6.4,<3.0a0
@@ -2253,8 +2255,9 @@ packages:
   - perl
   - python
   license: LGPL-3.0-only OR Artistic-2.0
-  size: 5202170
-  timestamp: 1782967853826
+  run_exports: {}
+  size: 5088290
+  timestamp: 1781188393532
 - conda: https://conda.anaconda.org/conda-forge/linux-64/wayland-1.25.0-hd6090a7_0.conda
   sha256: ea374d57a8fcda281a0a89af0ee49a2c2e99cc4ac97cf2e2db7064e74e764bdb
   md5: 996583ea9c796e5b915f7d7580b51ea6
@@ -4238,9 +4241,9 @@ packages:
   license_family: Apache
   size: 410032
   timestamp: 1770909146009
-- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/verilator-5.050-h7a6372b_0.conda
-  sha256: 63cf2fed914c8d8c98fb273ff2d05946e3089dc523b47b1f49e4d88a98444dc9
-  md5: 40a7269e8de53888612e57114f9a05fa
+- conda: https://conda.anaconda.org/conda-forge/linux-aarch64/verilator-5.048-h7a6372b_1.conda
+  sha256: e27044b420055a641a9101c2c946523ff29a7f7b70320d7489823441978a8e4d
+  md5: c34deb28fe9ed66e86bb37d62de55123
   depends:
   - flex >=2.6.4,<3.0a0
   - libgcc >=14
@@ -4250,8 +4253,9 @@ packages:
   - perl
   - python
   license: LGPL-3.0-only OR Artistic-2.0
-  size: 5124037
-  timestamp: 1782967905474
+  run_exports: {}
+  size: 4949408
+  timestamp: 1781188412252
 - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/wayland-1.25.0-h4f8a99f_0.conda
   sha256: 3cc479df517b0ce110835a1256f91ca568581cb6dfe1c53a0786f0a226039a45
   md5: 0a7a9548726f98d5869fd4c43e110f0f
@@ -4575,6 +4579,16 @@ packages:
   license_family: MIT
   size: 8191
   timestamp: 1744137672556
+- conda: https://conda.anaconda.org/conda-forge/noarch/beartype-0.22.9-pyhd8ed1ab_0.conda
+  sha256: 29f6670a04b299d6dc871f6bcc881282cd276d46fb970771c858d0cade5e3924
+  md5: c69efc0c283c897a3d79868454b823a8
+  depends:
+  - python >=3.10
+  license: MIT
+  license_family: MIT
+  run_exports: {}
+  size: 1063520
+  timestamp: 1765715830980
 - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.6.17-hbd8a1cb_0.conda
   sha256: f8e3c730fa14ee3f170493779f06522c4acf89169f43db4f039727709b6419cf
   md5: a9965dd99f683c5f444428f896635716

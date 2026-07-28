@@ -10,6 +10,7 @@ numpy = ">=2.3.3,<3"
 scipy = ">=1.15.0,<2"
 msgpack-python = ">=1.1.2,<2"
 matplotlib = ">=3.10.8,<4"
+beartype = ">=0.22.5,<0.23"
 ruff = ">=0.14.9,<0.15"
 ty = ">=0.0.3,<0.0.4"
 pytest = ">=9.0.1,<10"
@@ -19,4 +20,10 @@ cmake = ">=4.1.2,<5"
 ninja = ">=1.13.2,<2"
 zig = ">=0.15.2,<0.16"
 clang-format = ">=22.1.0,<23"
-verilator = ">=5.44,<6"
+# Pin verilator below 5.050. Verilator 5.050 changed its FST tracer to
+# `#include <lz4.h>` at build time (see verilated_fst_c.cpp), which would
+# force us to plumb liblz4 through the marga_sim CMake build. Monarch's
+# pixi env resolves to 5.044 for the same reason; keeping the same upper
+# bound here means our marga_sim build stays byte-compatible with the
+# one CI in monarch exercises via `just build-marga-sim`.
+verilator = ">=5.44,<5.050"
