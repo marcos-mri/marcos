@@ -74,12 +74,9 @@ jobs:
         run: |
           mkdir -p build
           cd build
-          # Force VERILATOR_THREADS=1 to avoid a runtime abort when the
-          # Verilator model's build-time thread count doesn't match the
-          # VerilatedContext runtime default (which varies between Verilator
-          # versions / environments). The sim is small so threading is not
-          # useful here anyway.
-          cmake -DVERILATOR_THREADS=1 ../src
+          # VERILATOR_THREADS defaults to 1 in marga/src/CMakeLists.txt
+          # (see the comment there for the rationale).
+          cmake ../src
 
       - name: Build marga_sim
         working-directory: marga/build
