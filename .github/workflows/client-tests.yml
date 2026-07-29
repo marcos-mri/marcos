@@ -43,16 +43,10 @@ jobs:
           ninja --version
           python --version
 
-      # Mirrors monarch's CI: build the marga Verilator sim via `just
-      # build-marga-sim`, which configures with Ninja + Release +
-      # VERILATOR_THREADS=1 (see justfile for rationale, and for why we
-      # don't force zig cc/c++ the way monarch does).
+      # Configures with Ninja + Release + VERILATOR_THREADS=1
       - name: Build marga_sim
         run: just build-marga-sim
 
-      # Mirrors monarch's `just test-marga-sim`. `-f`/`--failfast` stops on
-      # the first failing/erroring test so /tmp/marga_sim.csv still
-      # contains that test's output for the upload step below.
       - name: Run client unit tests against marga_sim
         run: just test-marga-sim -v -f
 

@@ -4,6 +4,19 @@ marga_build_dir := "marga/build"
 
 rp_hostname := env_var_or_default('MARCOS_RP_HOST', '')
 
+# Shell snippet shared by the marga_sim configure/build recipes below.
+# Sets zig as a hermetic C/C++ toolchain (see the recipe headers for
+# rationale) and prepends the pixi env's include and lib dirs to the
+# usual flag env vars so Verilator's FST tracer can find lz4.h / -llz4
+# / zlib.h / -lz on Verilator 5.050+.
+marga_build_env := '''
+    export CC="zig cc"
+    export CXX="zig c++"
+    export CFLAGS="-I${CONDA_PREFIX}/include${CFLAGS:+ ${CFLAGS}}"
+    export CXXFLAGS="-I${CONDA_PREFIX}/include${CXXFLAGS:+ ${CXXFLAGS}}"
+    export LDFLAGS="-L${CONDA_PREFIX}/lib${LDFLAGS:+ ${LDFLAGS}}"
+'''
+
 @default: build-marga-sim test
 
 
@@ -14,19 +27,18 @@ rp_hostname := env_var_or_default('MARCOS_RP_HOST', '')
 # Configure the marga Verilator simulator build directory.
 #
 # Mirrors monarch's `configure-marga-sim` recipe: generates Ninja, builds
-# in Release, and pins VERILATOR_THREADS=1 because single-threaded
-# Verilator is much faster for the tests here (synchronization overhead
-# dominates for a model this small, and a mismatch between build-time
-# thread count and the runtime VerilatedContext default can crash the
-# sim).
+# in Release, uses zig as a hermetic C/C++ toolchain, and pins
+# VERILATOR_THREADS=1 because single-threaded Verilator is much faster
+# for the tests here (synchronization overhead dominates for a model
+# this small, and a mismatch between build-time thread count and the
+# runtime VerilatedContext default can crash the sim).
 #
-# Unlike monarch we don't override CC/CXX to zig here: monarch uses zig as
-# a hermetic toolchain to cross-compile marcos_server for the Red Pitaya's
-# armv7l target and keeps marga_sim on the same compiler for consistency.
-# In this repo marga_sim is only ever built for the host, and RP
-# cross-compilation is handled separately in `extras/`, so the system C++
-# compiler is fine (and it picks up `lz4.h` from the pixi env without
-# extra include-path plumbing that zig would need).
+# Why zig cc / zig c++: Verilator 5.050+ pulls `lz4.h` and `-llz4` into
+# its FST tracer, which we satisfy from the pixi env's $CONDA_PREFIX.
+# zig's hermetic sysroot means the linker never mixes conda's ld with
+# system glibc (which produces `_dl_sym@GLIBC_PRIVATE` unresolved
+# references when the two disagree). It also matches how monarch drives
+# the same build via `just build-marga-sim`.
 [group('Marga Sim')]
 configure-marga-sim:
     #! /usr/bin/env bash
@@ -34,6 +46,8 @@ configure-marga-sim:
 
     mkdir -p {{marga_build_dir}}
     cd {{marga_build_dir}}
+
+    {{ marga_build_env }}
 
     cmake \
         -G Ninja \
@@ -53,6 +67,8 @@ build-marga-sim:
     if [ ! -f "{{marga_build_dir}}/build.ninja" ]; then
         just configure-marga-sim
     fi
+
+    {{ marga_build_env }}
 
     cmake --build {{marga_build_dir}}
 
