@@ -31,9 +31,26 @@ jobs:
 
       - name: Install Verilator and Python dependencies from conda-forge
         # conda-forge ships prebuilt Verilator binaries for Linux, so this
-        # takes seconds instead of the ~4 minutes it takes to build 5.050
+        # takes seconds instead of the several minutes it takes to build
         # from source. Also sets VERILATOR_ROOT via the env's activation
         # scripts, which the marga CMakeLists.txt uses in find_package().
+        #
+        # Verilator is pinned to 5.044 (same version monarch's pixi env
+        # resolves to) so that marga/src/CMakeLists.txt stays unchanged:
+        # newer Verilator releases (5.048+) grow warnings in their bundled
+        # runtime headers that the project-wide -Werror in CMakeLists.txt
+        # would otherwise escalate into build errors. zlib is needed by
+        # Verilator's FST tracer (fstapi.h / -lz).
+        #
+        # We also build with zig cc / zig c++ instead of the runner's
+        # default g++, matching monarch (which drives the same build via
+        # just build-marga-sim). zig is clang under the hood, and clang's
+        # default -Wall is a smaller set than gcc's, so Verilator's own
+        # C++ compiles cleanly under -Werror without adding -Wno-*
+        # band-aids. zig ships a hermetic sysroot that doesn't search
+        # CONDA_PREFIX by default, so we plumb the env's include and lib
+        # dirs through CFLAGS/LDFLAGS on the cmake step (needed so
+        # Verilator's FST tracer can find zlib.h / -lz).
         #
         # Python and the test-side dependencies live in the same env so
         # everything sees a consistent toolchain (the login shell above
@@ -43,7 +60,9 @@ jobs:
           environment-name: ci
           create-args: >-
             python=3.11
-            verilator=5.050
+            verilator=5.044
+            zlib
+            zig
             numpy
             matplotlib
             msgpack-python
@@ -55,7 +74,7 @@ jobs:
         run: |
           verilator --version
           cmake --version
-          gcc --version
+          zig version
           python --version
 
       - name: Configure client local_config.py
@@ -74,6 +93,15 @@ jobs:
         run: |
           mkdir -p build
           cd build
+          # zig's hermetic sysroot doesn't search $CONDA_PREFIX by
+          # default; expose the micromamba env's headers and libs so
+          # Verilator's FST tracer can find zlib. $CONDA_PREFIX is set
+          # by the login shell activation of the ci env above.
+          export CC="zig cc"
+          export CXX="zig c++"
+          export CFLAGS="-I${CONDA_PREFIX}/include"
+          export CXXFLAGS="-I${CONDA_PREFIX}/include"
+          export LDFLAGS="-L${CONDA_PREFIX}/lib"
           # VERILATOR_THREADS defaults to 1 in marga/src/CMakeLists.txt
           # (see the comment there for the rationale).
           cmake ../src
