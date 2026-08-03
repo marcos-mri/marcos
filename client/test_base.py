@@ -76,10 +76,11 @@ oc1_config = {
         0, 0 # gates and LEDs, RX config
     ], dtype=np.uint16)}
 
-# Default gradient board for simulator tests. Individual tests override this
-# via the ``grad_board`` argument on the compare_* helpers below, or the
-# set_grad_board/restore_grad_board convenience functions.
-current_grad_board = GradBoard.GPA_FHDO
+# Default gradient board for simulator tests. Mirrors ``TEST_CONFIG.grad_board``
+# so that ``default_config()`` and the compare_* helpers agree with the shared
+# ``TEST_CONFIG`` unless a test explicitly overrides via ``set_grad_board`` or
+# the ``grad_board`` kwarg on the helpers below.
+current_grad_board = TEST_CONFIG.grad_board
 
 _gb_orig = None
 _gb_changed = False
