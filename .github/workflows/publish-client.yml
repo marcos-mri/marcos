@@ -1,0 +1,83 @@
+name: Publish marcos-client to PyPI
+
+# Publishes the client/ package on version tags of the form v0.1.0. Uses
+# PyPI Trusted Publishing (OIDC) — no API tokens are stored in this repo.
+# Before this workflow can succeed you must register the trusted publisher
+# for `marcos-client` on PyPI (and, if used, on TestPyPI):
+#
+#   PyPI project: marcos-client
+#   Owner:        marcos-mri
+#   Repository:   marcos
+#   Workflow:     publish-client.yml
+#   Environment:  pypi (or testpypi)
+#
+# See https://docs.pypi.org/trusted-publishers/ for the setup UI.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Publish target"
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+jobs:
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: prefix-dev/setup-pixi@v0.8.14
+        with:
+          pixi-version: v0.74.0
+          cache: true
+          activate-environment: true
+
+      - name: Build distributions
+        run: just build-client
+
+      - name: Twine metadata check
+        run: python -m twine check client/dist/*
+
+      - name: Upload distribution artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: client/dist/*
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
