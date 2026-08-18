@@ -1,0 +1,13 @@
+#ifndef VERSION_H
+#define VERSION_H
+
+#define VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define VERSION_DEBUG @PROJECT_VERSION_PATCH@
+
+#include <string>
+
+extern unsigned SERVER_VERSION_UINT;
+extern std::string SERVER_VERSION_STR;
+
+#endif

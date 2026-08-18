@@ -1,5 +1,20 @@
 cmake_minimum_required(VERSION 3.10)
-project(marcos_server)
+
+# Read the version from the canonical server/VERSION file so there is a
+# single place to bump it.  The file contains a bare major.minor.patch
+# string (e.g. "1.0.7").
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION" _raw_version)
+string(STRIP "${_raw_version}" _raw_version)
+project(marcos_server VERSION ${_raw_version})
+
+# Generate version.h from the template, substituting
+# PROJECT_VERSION_MAJOR / _MINOR / _PATCH.
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/version.h.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/version.h"
+)
+# Make the generated header findable via #include "version.h".
+include_directories("${CMAKE_CURRENT_BINARY_DIR}")
 
 if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL armv7l)
    # Zig/Clang uses underscores in CPU names; GCC uses hyphens.

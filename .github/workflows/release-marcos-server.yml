@@ -1,0 +1,113 @@
+name: Release marcos_server binary
+
+# Cross-compile marcos_server for the Red Pitaya's armv7l/musl target on
+# a hosted x86_64 runner (no board in the loop) and publish it as a
+# GitHub Release asset alongside the matching FPGA bitstream + device
+# tree overlay from extras/. See server/readme.org for the distribution
+# model this workflow implements.
+#
+# Trigger model
+# ~~~~~~~~~~~~~
+# • pull_request → build + validate (version.hpp well-formed, binary
+#   cross-compiles, ELF sanity check). No release is created.
+# • push to main → same checks, PLUS: if server/VERSION changed
+#   in this push (i.e. a version bump was merged), publish a GitHub
+#   Release with the staged artifacts. The release is tagged
+#   marcos-server/vX.Y.Z automatically.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  # Needed to create/update the GitHub Release and upload assets to it.
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Cross-compile + publish marcos_server (armv7l/musl)
+    runs-on: ubuntu-latest
+
+    env:
+      DEBIAN_FRONTEND: noninteractive
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          # Need the parent commit to diff version.hpp for change
+          # detection.
+          fetch-depth: 2
+
+      - name: Set up Pixi environment
+        # Materialize the environment described by pixi.toml + pixi.lock
+        # so zig, cmake, ninja and just are all pinned to the same
+        # versions developers use locally and CI uses for marga_sim.
+        uses: prefix-dev/setup-pixi@v0.8.14
+        with:
+          pixi-version: v0.74.0
+          cache: true
+          activate-environment: true
+
+      - name: Report tool versions
+        run: |
+          just --version
+          cmake --version
+          ninja --version
+          zig version
+
+      - name: Resolve version and detect version bump
+        id: version
+        run: |
+          # Read the canonical version from server/VERSION.
+          version="v$(cat server/VERSION | tr -d '[:space:]')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Current server/VERSION: ${version}"
+
+          # On push to main: detect whether VERSION changed in this
+          # commit (i.e. a version bump was merged).
+          is_release="false"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            if git diff HEAD~1 --name-only | grep -q '^server/VERSION$'; then
+              echo "server/VERSION changed — this is a release."
+              is_release="true"
+            else
+              echo "server/VERSION unchanged — validation only."
+            fi
+          fi
+          echo "is_release=${is_release}" >> "$GITHUB_OUTPUT"
+
+      - name: Cross-compile marcos_server + stage release artifacts
+        env:
+          MARCOS_SERVER_VERSION: ${{ steps.version.outputs.version }}
+        run: just package-marcos-server
+
+      - name: Sanity-check binary is armv7l ELF
+        # Cheap guard against a misconfigured toolchain silently
+        # producing a host-arch binary.
+        run: |
+          file server/dist/marcos_server-*-armv7l-musl | tee /tmp/marcos_server.file
+          grep -q "ELF 32-bit LSB.*ARM"        /tmp/marcos_server.file
+          grep -q "statically linked"           /tmp/marcos_server.file
+
+      - name: List staged artifacts
+        run: ls -la server/dist
+
+      - name: Upload build artifacts to workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: marcos_server-${{ steps.version.outputs.version }}-armv7l-musl
+          path: server/dist/
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: steps.version.outputs.is_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: marcos-server/${{ steps.version.outputs.version }}
+          name: marcos_server ${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: server/dist/*
