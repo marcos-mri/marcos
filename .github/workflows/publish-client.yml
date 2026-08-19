@@ -1,42 +1,87 @@
 name: Publish marcos-client to PyPI
 
-# Publishes the client/ package on version tags of the form v0.1.0. Uses
-# PyPI Trusted Publishing (OIDC) — no API tokens are stored in this repo.
+# Publishes the client/ package to PyPI using Trusted Publishing (OIDC).
+# No API tokens are stored in this repo.
+#
 # Before this workflow can succeed you must register the trusted publisher
-# for `marcos-client` on PyPI (and, if used, on TestPyPI):
+# for `marcos-client` on PyPI:
 #
 #   PyPI project: marcos-client
 #   Owner:        marcos-mri
 #   Repository:   marcos
 #   Workflow:     publish-client.yml
-#   Environment:  pypi (or testpypi)
+#   Environment:  pypi
 #
 # See https://docs.pypi.org/trusted-publishers/ for the setup UI.
+#
+# Trigger model
+# ~~~~~~~~~~~~~
+# • pull_request → build + twine check (validation only, no publish).
+# • push to main → same checks, PLUS: if the version in
+#   client/pyproject.toml changed, publish to PyPI.
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'client/**'
   push:
-    tags:
-      - "v*.*.*"
-  workflow_dispatch:
-    inputs:
-      target:
-        description: "Publish target"
-        type: choice
-        options: [testpypi, pypi]
-        default: testpypi
+    branches: [main]
+    paths:
+      - 'client/**'
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Build sdist and wheel
     runs-on: ubuntu-latest
+    outputs:
+      is_release: ${{ steps.version.outputs.is_release }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: prefix-dev/setup-pixi@v0.8.14
         with:
           pixi-version: v0.74.0
           cache: true
           activate-environment: true
+
+      - name: Resolve version and detect version bump
+        id: version
+        run: |
+          # Read version from pyproject.toml (the single source of truth).
+          version=$(python -c "
+          import tomllib, pathlib
+          data = tomllib.loads(pathlib.Path('client/pyproject.toml').read_text())
+          print(data['project']['version'])
+          ")
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Current client version: ${version}"
+
+          # On push to main: detect whether pyproject.toml version changed.
+          is_release="false"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            before="${{ github.event.before }}"
+            if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ]; then
+              old_version=$(git show "${before}:client/pyproject.toml" 2>/dev/null | python -c "
+          import tomllib, sys
+          data = tomllib.loads(sys.stdin.read())
+          print(data['project']['version'])
+          " 2>/dev/null || echo "")
+              if [ "$old_version" != "$version" ]; then
+                echo "Version changed ($old_version → $version) — this is a release."
+                is_release="true"
+              else
+                echo "Version unchanged — validation only."
+              fi
+            fi
+          fi
+          echo "is_release=${is_release}" >> "$GITHUB_OUTPUT"
 
       - name: Build distributions
         run: just build-client
@@ -50,26 +95,9 @@ jobs:
           name: dist
           path: client/dist/*
 
-  publish-testpypi:
-    name: Publish to TestPyPI
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
-    needs: build
-    runs-on: ubuntu-latest
-    environment: testpypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-
   publish-pypi:
     name: Publish to PyPI
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+    if: needs.build.outputs.is_release == 'true'
     needs: build
     runs-on: ubuntu-latest
     environment: pypi

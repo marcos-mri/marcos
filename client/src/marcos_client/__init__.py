@@ -11,4 +11,6 @@ Provides:
   lower-level primitives for communicating with the MaRCoS server.
 """
 
-__version__ = "0.1.0"
+from importlib.metadata import version
+
+__version__ = version("marcos-client")

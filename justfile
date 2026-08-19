@@ -145,3 +145,15 @@ publish-client: check-client
     #! /usr/bin/env bash
     set -euo pipefail
     python -m twine upload client/dist/*
+
+# Build the client wheel, run twine checks, and install it locally into
+# the current pixi environment for manual testing before merging.
+[group('Package')]
+preview-client: check-client
+    #! /usr/bin/env bash
+    set -euo pipefail
+    pip install --force-reinstall --no-deps client/dist/*.whl
+    version=$(python -c "from marcos_client import __version__; print(__version__)")
+    echo ""
+    echo "Preview installed: marcos-client ${version}"
+    echo "Wheel: $(ls client/dist/*.whl)"
