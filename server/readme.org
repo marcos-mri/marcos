@@ -45,7 +45,9 @@ Recommended for anyone who just wants to run =marcos_server= on a Red Pitaya:
 
 ** Cross-compiling from source (dev host)
 
-Uses [[https://ziglang.org/][Zig]] as a hermetic C/C++ compiler driver (=zig cc= bundles clang + the target's headers and libc). A single =zig= install cross-compiles for the Red Pitaya's =armv7l=/=musl= target from an ordinary x86_64 host — no separate cross-toolchain or sysroot to assemble. All of =zig=, =cmake= and =ninja= are pinned in [[file:../pixi.toml][=pixi.toml=]]; the release CI uses the exact same versions. 
+Uses [[https://ziglang.org/][Zig]] as a hermetic C/C++ compiler driver (=zig cc= bundles clang + the target's headers and libc). A single =zig= install cross-compiles for the Red Pitaya's =armv7l=/=musl= target from an ordinary x86_64 host — no separate cross-toolchain or sysroot to assemble. All of =zig=, =cmake= and =ninja= are pinned in [[file:../pixi.toml][=pixi.toml=]]; the release CI uses the exact same versions.
+
+#+BEGIN_SRC sh
   # From the repo root, with the pixi env active:
   just build-marcos-server-executable
 

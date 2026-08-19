@@ -8,18 +8,25 @@ name: Release marcos_server binary
 #
 # Trigger model
 # ~~~~~~~~~~~~~
-# • pull_request → build + validate (version.hpp well-formed, binary
-#   cross-compiles, ELF sanity check). No release is created.
+# • pull_request → build + validate (binary cross-compiles, ELF sanity
+#   check). No release is created.
 # • push to main → same checks, PLUS: if server/VERSION changed
 #   in this push (i.e. a version bump was merged), publish a GitHub
-#   Release with the staged artifacts. The release is tagged
-#   marcos-server/vX.Y.Z automatically.
+#   Release with the staged artifacts. The GitHub Release is created
+#   with a bare version tag (e.g. v1.0.7) so downstream consumers
+#   like monarch can download assets at a stable URL.
 
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'server/**'
+      - 'extras/marcos_fpga_rp-122.*'
   push:
     branches: [main]
+    paths:
+      - 'server/**'
+      - 'extras/marcos_fpga_rp-122.*'
 
 permissions:
   # Needed to create/update the GitHub Release and upload assets to it.
@@ -37,9 +44,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          # Need the parent commit to diff version.hpp for change
+          # Fetch enough history so we can diff against the previous
+          # main tip (${{ github.event.before }}) for version-change
           # detection.
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Set up Pixi environment
         # Materialize the environment described by pixi.toml + pixi.lock
@@ -66,15 +74,21 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "Current server/VERSION: ${version}"
 
-          # On push to main: detect whether VERSION changed in this
-          # commit (i.e. a version bump was merged).
+          # On push to main: detect whether VERSION changed compared
+          # to the previous tip of main. Uses github.event.before so
+          # multi-commit rebase merges are handled correctly.
           is_release="false"
           if [ "${{ github.event_name }}" = "push" ]; then
-            if git diff HEAD~1 --name-only | grep -q '^server/VERSION$'; then
-              echo "server/VERSION changed — this is a release."
-              is_release="true"
+            before="${{ github.event.before }}"
+            if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ]; then
+              if git diff "$before" HEAD --name-only | grep -q '^server/VERSION$'; then
+                echo "server/VERSION changed — this is a release."
+                is_release="true"
+              else
+                echo "server/VERSION unchanged — validation only."
+              fi
             else
-              echo "server/VERSION unchanged — validation only."
+              echo "No previous commit (new branch?) — skipping release."
             fi
           fi
           echo "is_release=${is_release}" >> "$GITHUB_OUTPUT"
@@ -106,7 +120,7 @@ jobs:
         if: steps.version.outputs.is_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marcos-server/${{ steps.version.outputs.version }}
+          tag_name: ${{ steps.version.outputs.version }}
           name: marcos_server ${{ steps.version.outputs.version }}
           generate_release_notes: true
           fail_on_unmatched_files: true
