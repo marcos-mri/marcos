@@ -178,7 +178,7 @@ build-marcos-server-executable:
 
 # Stage release artifacts under {{marcos_release_dir}}: the versioned
 # marcos_server binary, the matching FPGA bitstream / device-tree overlay
-# from extras/, and a SHA256SUMS manifest covering all three. The server
+# from extras/, and a SHA256SUMS manifest covering all four. The server
 # binary and gateware are as tightly coupled as the client and server, so
 # they ship in the same release and hash together.
 [group('marcos_server')]
@@ -201,16 +201,18 @@ package-marcos-server: build-marcos-server-executable
     chmod +x "$dist/$server_asset"
 
     # FPGA gateware is versioned with the server binary it talks to.
-    cp extras/marcos_fpga_rp-122.bit  "$dist/marcos_fpga_rp-122-${version}.bit"
-    cp extras/marcos_fpga_rp-122.dtbo "$dist/marcos_fpga_rp-122-${version}.dtbo"
+    cp extras/marcos_fpga_rp-122.bit      "$dist/marcos_fpga_rp-122-${version}.bit"
+    cp extras/marcos_fpga_rp-122.bit.bin  "$dist/marcos_fpga_rp-122-${version}.bit.bin"
+    cp extras/marcos_fpga_rp-122.dtbo     "$dist/marcos_fpga_rp-122-${version}.dtbo"
 
     # One combined checksum manifest so consumers can verify the whole
-    # release triple with a single `sha256sum -c SHA256SUMS`.
+    # release set with a single `sha256sum -c SHA256SUMS`.
     (
         cd "$dist"
         sha256sum \
             "$server_asset" \
             "marcos_fpga_rp-122-${version}.bit" \
+            "marcos_fpga_rp-122-${version}.bit.bin" \
             "marcos_fpga_rp-122-${version}.dtbo" \
             > SHA256SUMS
     )
