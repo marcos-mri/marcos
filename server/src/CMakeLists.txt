@@ -7,13 +7,13 @@ file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION" _raw_version)
 string(STRIP "${_raw_version}" _raw_version)
 project(marcos_server VERSION ${_raw_version})
 
-# Generate version.h from the template, substituting
+# Generate version.hpp from the template, substituting
 # PROJECT_VERSION_MAJOR / _MINOR / _PATCH.
 configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/version.h.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/version.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/version.hpp.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/version.hpp"
 )
-# Make the generated header findable via #include "version.h".
+# Make the generated header findable via #include "version.hpp".
 include_directories("${CMAKE_CURRENT_BINARY_DIR}")
 
 if (${CMAKE_SYSTEM_PROCESSOR} STREQUAL armv7l)

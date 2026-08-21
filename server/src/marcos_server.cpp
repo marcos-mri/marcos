@@ -18,7 +18,7 @@ extern "C" {
 #include <arpa/inet.h>
 }
 
-#include "version.h"
+#include "version.hpp"
 #include "hardware.hpp"
 #include "iface.hpp"
 

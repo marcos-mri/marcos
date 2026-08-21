@@ -1,5 +1,5 @@
 #include "mpack/mpack.h"
-#include "version.h"
+#include "version.hpp"
 #include "iface.hpp"
 #include "hardware.hpp"
 #include <sstream>
