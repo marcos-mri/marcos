@@ -233,4 +233,6 @@ preview-marcos-server:
     echo ""
     echo "Preview build ready — artifacts in {{marcos_release_dir}}/"
     echo "Version: $MARCOS_SERVER_VERSION"
-    file "{{marcos_release_dir}}/marcos_server-${MARCOS_SERVER_VERSION}-armv7l-musl"
+    if command -v file >/dev/null 2>&1; then
+        file "{{marcos_release_dir}}/marcos_server-${MARCOS_SERVER_VERSION}-armv7l-musl"
+    fi
