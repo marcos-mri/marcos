@@ -28,10 +28,11 @@ Recommended for anyone who just wants to run =marcos_server= on a Red Pitaya:
   VERSION=v0.4.0
 
   # Download the server binary + FPGA gateware + checksum manifest.
-  curl -LO "https://github.com/vnegnev/marcos/releases/download/${VERSION}/marcos_server-${VERSION}-armv7l-musl"
-  curl -LO "https://github.com/vnegnev/marcos/releases/download/${VERSION}/marcos_fpga_rp-122-${VERSION}.bit"
-  curl -LO "https://github.com/vnegnev/marcos/releases/download/${VERSION}/marcos_fpga_rp-122-${VERSION}.dtbo"
-  curl -LO "https://github.com/vnegnev/marcos/releases/download/${VERSION}/SHA256SUMS"
+  curl -LO "https://github.com/marcos-mri/marcos/releases/download/${VERSION}/marcos_server-${VERSION}-armv7l-musl"
+  curl -LO "https://github.com/marcos-mri/marcos/releases/download/${VERSION}/marcos_fpga_rp-122-${VERSION}.bit"
+  curl -LO "https://github.com/marcos-mri/marcos/releases/download/${VERSION}/marcos_fpga_rp-122-${VERSION}.bit.bin"
+  curl -LO "https://github.com/marcos-mri/marcos/releases/download/${VERSION}/marcos_fpga_rp-122-${VERSION}.dtbo"
+  curl -LO "https://github.com/marcos-mri/marcos/releases/download/${VERSION}/SHA256SUMS"
 
   # Verify.
   sha256sum -c SHA256SUMS
@@ -39,6 +40,7 @@ Recommended for anyone who just wants to run =marcos_server= on a Red Pitaya:
   # Copy to the board (see marcos_extras for the FPGA loading step).
   scp "marcos_server-${VERSION}-armv7l-musl" \
       "marcos_fpga_rp-122-${VERSION}.bit" \
+      "marcos_fpga_rp-122-${VERSION}.bit.bin" \
       "marcos_fpga_rp-122-${VERSION}.dtbo" \
       root@<red-pitaya>:/root/
 #+END_SRC
