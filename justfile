@@ -51,7 +51,7 @@ marga_build_env := '''
 # its FST tracer, which we satisfy from the pixi env's $CONDA_PREFIX.
 # zig's hermetic sysroot means the linker never mixes conda's ld with
 # system glibc (which produces `_dl_sym@GLIBC_PRIVATE` unresolved
-# references when the two disagree). 
+# references when the two disagree).
 [group('Marga Sim')]
 configure-marga-sim:
     #! /usr/bin/env bash
