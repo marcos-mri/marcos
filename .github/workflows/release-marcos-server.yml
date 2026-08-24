@@ -20,11 +20,19 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - '.github/workflows/release-marcos-server.yml'
+      - 'justfile'
+      - 'pixi.toml'
+      - 'pixi.lock'
       - 'server/**'
       - 'extras/marcos_fpga_rp-122.*'
   push:
     branches: [main]
     paths:
+      - '.github/workflows/release-marcos-server.yml'
+      - 'justfile'
+      - 'pixi.toml'
+      - 'pixi.lock'
       - 'server/**'
       - 'extras/marcos_fpga_rp-122.*'
 
