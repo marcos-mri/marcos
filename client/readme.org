@@ -1,62 +1,74 @@
 #+TITLE: marcos_client
 
-(NEED TO UPDATE THIS FILE -- SOME OF THE DESCRIPTIONS ARE OBSOLETE)
-
-Python-based MaRCoS GUI and associated tests.
+Python client for the [[https://github.com/marcos-mri/marcos][MaRCoS]] MRI control system. It provides the sequence compiler, server communication primitives, gradient-board support, and the high-level =Experiment= API used to control a MaRCoS system.
 
 See the [[https://github.com/vnegnev/marcos_extras/wiki][MaRCoS wiki]] for info;
  specifically the [[https://github.com/vnegnev/marcos_extras/wiki/using_marcos][Using MaRCoS]] and the [[https://github.com/vnegnev/marcos_extras/wiki/marcos_internals][MaRCoS internals]] pages.
 
-* Setup guide
+* Installation
 
-  - Install =msgpack= for Python manually or via the package manager of your choice.
+The package supports Python 3.12 through 3.15. Install it and its runtime dependencies from PyPI:
 
-  - Import =experiment.py= in your higher-level MRI scripts and construct a
-    =MarcosConfig= with your Red Pitaya's IP and gradient board:
+#+begin_src sh
+  python -m pip install marcos-client
+#+end_src
 
-    #+begin_src python
-    from marcos_config import MarcosConfig, GradBoard
-    from experiment import Experiment
+For development from this repository, install the Pixi environment. The client is included as an editable dependency, so local source changes are immediately available:
 
-    config = MarcosConfig(
-        ip_address="192.168.1.189",   # or "localhost" for the simulator
-        grad_board=GradBoard.OCRA1,   # or GradBoard.GPA_FHDO
-    )
-    expt = Experiment(config=config, lo_freq=2.0)
-    #+end_src
+#+begin_src sh
+  pixi install
+#+end_src
 
-    The dataclass is inert -- consumers are free to build one from a TOML file,
-    CLI args, hardcoded values, environment variables, or any other source.
+* Basic usage
 
-  - The test scripts (=test_marga.py=, =test_server.py=, =test_long_sequence.py=,
-    =test_noise.py=, =test_marga_model.py=) all read the shared =TEST_CONFIG=
-    defined at the top of =test_base.py=. Edit that constant to point at real
-    hardware; the default targets the localhost simulator with =GradBoard.OCRA1=.
+Construct a =MarcosConfig= with the server address and gradient board, then pass it to =Experiment=:
 
-  - Run =test_server.py= against a live server (or =test_marga_model.py= against
-    the =marga_sim= simulator) and make sure no errors are returned.
+#+begin_src python
+  from marcos_client.experiment import Experiment
+  from marcos_client.marcos_config import GradBoard, MarcosConfig
 
-  - Run =test_noise.py= to generate some simple pulses and view their properties
-    on an oscilloscope.
+  config = MarcosConfig(
+      ip_address="192.168.1.189",  # Use "localhost" for the simulator.
+      grad_board=GradBoard.OCRA1,  # Or GradBoard.GPA_FHDO.
+  )
+
+  experiment = Experiment(config=config, lo_freq=2.0)
+#+end_src
+
+The configuration dataclass does not read files or environment variables. Applications can construct it from TOML, command-line arguments, environment variables, or another configuration source.
+
+Creating an =Experiment= opens a connection to the configured MaRCoS server. See =examples/examples.py= and the MaRCoS wiki for sequence construction and execution examples.
+
+* Tests
+
+From the repository root, run the client test suite against the Marga simulator:
+
+#+begin_src sh
+  just test-marga-sim
+#+end_src
+
+Set =MARCOS_RP_HOST= to run the server tests against a Red Pitaya:
+
+#+begin_src sh
+  MARCOS_RP_HOST=192.168.1.189 just test-marcos-server
+#+end_src
+
+The tests use the shared =TEST_CONFIG= in =tests/test_base.py=. Its default configuration targets the localhost simulator with =GradBoard.OCRA1=.
 
 * File description
 
-  csvs/ : CSV files used by test_flocra_model.py
+  =src/marcos_client/experiment.py= : high-level API for compiling and running sequences
 
-  experiment.py : basic API for controlling the MaRCoS server
+  =src/marcos_client/marcos_config.py= : explicit server and gradient-board configuration
 
-  examples.py : examples of how to use experiment.py and other libraries [WIP]
+  =src/marcos_client/server_comms.py= : low-level communication with a MaRCoS server
 
-  marcos_config.py : =MarcosConfig= dataclass; the explicit-configuration
+  =src/marcos_client/server_ops.py= : typed server operation definitions
 
-  server_comms.py : low-level communication library for the MaRCoS server; use if you wish to write your own API
+  =src/marcos_client/marcompile.py= : sequence compiler
 
-  test_flocra.py : hand-written (low-level) examples/tests of the Flocra system
+  =src/marcos_client/grad_board.py= : gradient-board interfaces
 
-  test_flocra_model.py : unit tests of the MaRCoS server + Verilator model of the Flocra HDL
+  =examples/= : example pulse sequences and CSV plotting tools
 
-  test_ocra_pulseq.py : tests of the [[https://github.com/lcbMGH/ocra-pulseq][ocra-pulseq]] interface [WIP]
-
-  test_server.py : unit tests of the standalone MaRCoS server operation
-
-  vlsualiser.py : [WIP] plot expected ocra assembly file outputs (for very basic files)
+  =tests/= : simulator and hardware integration tests with their fixtures
