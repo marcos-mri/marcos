@@ -7,6 +7,10 @@ file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION" _raw_version)
 string(STRIP "${_raw_version}" _raw_version)
 project(marcos_server VERSION ${_raw_version})
 
+# Re-run CMake configure when server/VERSION changes so version.hpp stays in sync.
+set_property(DIRECTORY APPEND PROPERTY
+    CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../VERSION")
+
 # Generate version.hpp from the template, substituting
 # PROJECT_VERSION_MAJOR / _MINOR / _PATCH.
 configure_file(

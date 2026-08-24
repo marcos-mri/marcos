@@ -39,6 +39,11 @@ on:
 permissions:
   contents: read
 
+# Serialize releases per branch so two rapid pushes to main don't race the tag/release.
+concurrency:
+  group: release-marcos-server-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Cross-compile + validate marcos_server (armv7l/musl)

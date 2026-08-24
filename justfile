@@ -15,8 +15,8 @@ marcos_release_dir := "server/dist"
 rp_hostname := env_var_or_default('MARCOS_RP_HOST', '')
 
 # Version string embedded in release artifact filenames.
-# On CI this is the git tag (e.g. v0.4.0); locally it defaults to
-# `dev-<short-sha>` so the same recipe works without a tag.
+# On CI this is derived from server/VERSION (e.g. v1.0.7); locally it defaults
+# to `dev-<short-sha>` so the same recipe works without a tag.
 marcos_server_version := env_var_or_default('MARCOS_SERVER_VERSION', '')
 
 # Shell snippet shared by the marga_sim configure/build recipes below.

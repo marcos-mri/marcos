@@ -52,6 +52,10 @@ configure_file(
     "${CMAKE_CURRENT_BINARY_DIR}/version.hpp"
 )
 
+# Re-run CMake configure when server/VERSION changes so version.hpp stays in sync.
+set_property(DIRECTORY APPEND PROPERTY
+    CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/${SERVER_PATH}/../VERSION")
+
 # Force single-threaded Verilator to avoid a runtime abort when the
 # Verilator model's build-time thread count doesn't match the
 # VerilatedContext runtime default (which varies between Verilator
