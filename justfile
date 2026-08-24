@@ -222,13 +222,15 @@ package-marcos-server: build-marcos-server-executable
 
 # Build a local preview/test version of marcos_server for manual
 # testing before merging to main.  Produces the same artifacts as
-# `package-marcos-server` but forces a `preview-<short-sha>` version
-# string and prints verification info.
+# `package-marcos-server` but forces a
+# `v<server-version>-preview.<short-sha>` version string and prints
+# verification info.
 [group('marcos_server')]
 preview-marcos-server:
     #! /usr/bin/env bash
     set -euo pipefail
-    export MARCOS_SERVER_VERSION="preview-$(git rev-parse --short=12 HEAD)"
+    server_version="$(tr -d '[:space:]' < server/VERSION)"
+    export MARCOS_SERVER_VERSION="v${server_version}-preview.$(git rev-parse --short=12 HEAD)"
     just package-marcos-server
     echo ""
     echo "Preview build ready — artifacts in {{marcos_release_dir}}/"
