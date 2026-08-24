@@ -10,7 +10,7 @@ Utilises the [[https://github.com/ludocode/mpack][MPack]] C library for server-c
 
 =marcos_server= is a C++ binary that runs *on the Red Pitaya*. It is never imported by Python — a consumer copies the binary onto the board and runs it. The default consumer reference is therefore a **pinned, prebuilt binary artifact** rather than a from-source compile:
 
-1. This repo's CI cross-compiles =marcos_server= for the Red Pitaya target (=arm-linux-musleabihf=, =armv7l=) on every tagged release, on an ordinary hosted x86_64 runner (no board in the loop). See [[file:../.github/workflows/release-marcos-server.yml][=.github/workflows/release-marcos-server.yml=]].
+1. Whenever =server/VERSION= changes on =main=, this repo's CI cross-compiles =marcos_server= for the Red Pitaya target (=arm-linux-musleabihf=, =armv7l=) on an ordinary hosted x86_64 runner (no board in the loop), then creates the corresponding tag and GitHub Release. See [[file:../.github/workflows/release-marcos-server.yml][=.github/workflows/release-marcos-server.yml=]].
 2. CI publishes the binary as a GitHub Release asset named =marcos_server-<version>-armv7l-musl= alongside a =SHA256SUMS= manifest.
 3. CI publishes the matching FPGA bitstream (=marcos_fpga_rp-122.bit=) and device-tree overlay (=marcos_fpga_rp-122.dtbo=) from =extras/= in the same release, so the server binary and the gateware it talks to are versioned together — they are as tightly coupled as the client and server.
 4. Consumers pin a version: instead of building the binary themselves, they download =marcos_server-<version>-armv7l-musl=, verify the checksum, and deploy it to the board.
@@ -25,7 +25,7 @@ Recommended for anyone who just wants to run =marcos_server= on a Red Pitaya:
 
 #+BEGIN_SRC sh
   # Pick a released tag from the GitHub Releases page.
-  VERSION=v0.4.0
+  VERSION=v1.0.7
 
   # Download the server binary + FPGA gateware + checksum manifest.
   curl -LO "https://github.com/marcos-mri/marcos/releases/download/${VERSION}/marcos_server-${VERSION}-armv7l-musl"
