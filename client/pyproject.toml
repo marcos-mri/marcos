@@ -4,14 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "marcos-client"
-version = "0.1.0"
+version = "1.1.0"
 description = "Python client for the MaRCoS MRI control system (server communication, sequence compiler and Experiment API)."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.15"
 license = { file = "LICENSE" }
-authors = [
-    { name = "Vlad Negnevitsky" },
-]
+authors = [{ name = "Vlad Negnevitsky" }]
 keywords = ["MRI", "MaRCoS", "NMR", "hardware", "Red Pitaya", "FPGA"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -34,14 +32,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = [
-    "pytest>=9.0.1,<10",
-]
+test = ["pytest>=9.0.1,<10"]
 # Required only by test_gpa_fhdo.py and test_loopback.py, which drive the client
 # through the ocra-pulseq assembler. Not a runtime requirement.
-pulseq = [
-    "pulseq-assembler",
-]
+pulseq = ["pulseq-assembler"]
 
 [project.urls]
 Homepage = "https://github.com/marcos-mri/marcos"
@@ -56,10 +50,4 @@ packages = ["src/marcos_client"]
 # Ship the package source, licence, readme and tests + fixtures.
 # Simulator CSVs / .seq / ref_loopback.npz are included so downstream
 # users can run the test suite from an sdist.
-include = [
-    "/src",
-    "/tests",
-    "/examples",
-    "/README.md",
-    "/LICENSE",
-]
+include = ["/src", "/tests", "/examples", "/README.md", "/LICENSE"]
