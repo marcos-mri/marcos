@@ -41,13 +41,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: publish-client-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build sdist and wheel
     runs-on: ubuntu-latest
     outputs:
       is_release: ${{ steps.version.outputs.is_release }}
-      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:

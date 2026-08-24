@@ -6286,4 +6286,4 @@ packages:
   - beartype>=0.22.5,<0.23
   - pytest>=9.0.1,<10 ; extra == 'test'
   - pulseq-assembler ; extra == 'pulseq'
-  requires_python: '>=3.12,<3.16'
+  requires_python: '>=3.12,<3.15'

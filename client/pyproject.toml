@@ -6,8 +6,8 @@ build-backend = "hatchling.build"
 name = "marcos-client"
 version = "0.1.0"
 description = "Python client for the MaRCoS MRI control system (server communication, sequence compiler and Experiment API)."
-readme = { file = "readme.org", content-type = "text/plain" }
-requires-python = ">=3.12,<3.16"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.12,<3.15"
 license = { file = "LICENSE" }
 authors = [
     { name = "Vlad Negnevitsky" },
@@ -60,6 +60,6 @@ include = [
     "/src",
     "/tests",
     "/examples",
-    "/readme.org",
+    "/README.md",
     "/LICENSE",
 ]
