@@ -36,6 +36,7 @@ Recommended for anyone who just wants to run =marcos_server= on a Red Pitaya:
 
   # Verify.
   sha256sum -c SHA256SUMS
+  chmod +x "marcos_server-${VERSION}-armv7l-musl"
 
   # Copy to the board (see marcos_extras for the FPGA loading step).
   scp "marcos_server-${VERSION}-armv7l-musl" \

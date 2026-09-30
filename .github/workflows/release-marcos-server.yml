@@ -21,6 +21,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/release-marcos-server.yml'
+      - '.github/actions/test-marga-model/action.yml'
       - 'justfile'
       - 'pixi.toml'
       - 'pixi.lock'
@@ -30,6 +31,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/release-marcos-server.yml'
+      - '.github/actions/test-marga-model/action.yml'
       - 'justfile'
       - 'pixi.toml'
       - 'pixi.lock'
@@ -45,6 +47,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test-marga-model:
+    name: test_marga_model.py
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build marga_sim and run client unit tests
+        uses: ./.github/actions/test-marga-model
+
   build:
     name: Cross-compile + validate marcos_server (armv7l/musl)
     runs-on: ubuntu-latest
@@ -134,7 +147,7 @@ jobs:
 
   publish-release:
     name: Publish marcos_server release
-    needs: build
+    needs: [build, test-marga-model]
     if: github.event_name == 'push' && needs.build.outputs.is_release == 'true'
     runs-on: ubuntu-latest
 
