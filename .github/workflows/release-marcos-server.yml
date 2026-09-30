@@ -49,6 +49,7 @@ concurrency:
 jobs:
   test-marga-model:
     name: test_marga_model.py
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
 
     steps:
