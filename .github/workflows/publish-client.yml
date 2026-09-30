@@ -19,8 +19,11 @@ name: Publish marcos-client to PyPI
 # • pull_request → build + twine check (validation only, no publish).
 # • push to main → same checks, PLUS: if the version in
 #   client/pyproject.toml changed, publish to PyPI.
+# • workflow_dispatch → rerun all checks and manually publish the current
+#   version (subject to approval rules on the pypi environment).
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
@@ -29,6 +32,7 @@ on:
       - 'pixi.toml'
       - 'pixi.lock'
       - 'client/**'
+      - 'marga/**'
   push:
     branches: [main]
     paths:
@@ -37,6 +41,7 @@ on:
       - 'pixi.toml'
       - 'pixi.lock'
       - 'client/**'
+      - 'marga/**'
 
 permissions:
   contents: read
@@ -74,9 +79,13 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "Current client version: ${version}"
 
-          # On push to main: detect whether pyproject.toml version changed.
+          # Manual runs explicitly publish the current version. On pushes to
+          # main, publish only when pyproject.toml's version changed.
           is_release="false"
-          if [ "${{ github.event_name }}" = "push" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "Manual release requested."
+            is_release="true"
+          elif [ "${{ github.event_name }}" = "push" ]; then
             before="${{ github.event.before }}"
             if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ]; then
               old_version=$(git show "${before}:client/pyproject.toml" 2>/dev/null | python -c "
@@ -106,10 +115,23 @@ jobs:
           name: dist
           path: client/dist/*
 
+  test-marga-model:
+    name: test_marga_model.py
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build marga_sim and run client unit tests
+        uses: ./.github/actions/test-marga-model
+
   publish-pypi:
     name: Publish to PyPI
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.is_release == 'true'
-    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push') &&
+      needs.build.outputs.is_release == 'true'
+    needs: [build, test-marga-model]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

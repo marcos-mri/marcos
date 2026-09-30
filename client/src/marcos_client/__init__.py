@@ -11,6 +11,9 @@ Provides:
   lower-level primitives for communicating with the MaRCoS server.
 """
 
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 
-__version__ = version("marcos-client")
+try:
+    __version__ = version("marcos-client")
+except PackageNotFoundError:
+    __version__ = "0.0.0+unknown"

@@ -33,9 +33,6 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=9.0.1,<10"]
-# Required only by test_gpa_fhdo.py and test_loopback.py, which drive the client
-# through the ocra-pulseq assembler. Not a runtime requirement.
-pulseq = ["pulseq-assembler"]
 
 [project.urls]
 Homepage = "https://github.com/marcos-mri/marcos"
@@ -51,3 +48,8 @@ packages = ["src/marcos_client"]
 # Simulator CSVs / .seq / ref_loopback.npz are included so downstream
 # users can run the test suite from an sdist.
 include = ["/src", "/tests", "/examples", "/README.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+# Tests import their shared configuration as a top-level module.
+testpaths = ["tests"]
+pythonpath = ["tests"]
