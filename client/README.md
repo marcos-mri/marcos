@@ -19,14 +19,6 @@ dependencies from PyPI:
 python -m pip install marcos-client
 ```
 
-For development from this repository, install the Pixi environment. The client
-is included as an editable dependency, so local source changes are immediately
-available:
-
-```sh
-pixi install
-```
-
 ## Basic usage
 
 Construct a `MarcosConfig` with the server address and gradient board, then
@@ -49,37 +41,5 @@ Applications can construct it from TOML, command-line arguments, environment
 variables, or another configuration source.
 
 Creating an `Experiment` opens a connection to the configured MaRCoS server.
-See `examples/examples.py` and the MaRCoS wiki for sequence construction and
-execution examples.
-
-## Tests
-
-From the repository root, run the client test suite against the Marga
-simulator:
-
-```sh
-just test-marga-sim
-```
-
-Set `MARCOS_RP_HOST` to run the server tests against a Red Pitaya:
-
-```sh
-MARCOS_RP_HOST=192.168.1.189 just test-marcos-server
-```
-
-The tests use the shared `TEST_CONFIG` in `tests/test_base.py`. Its default
-configuration targets the localhost simulator with `GradBoard.OCRA1`.
-
-## File description
-
-- `src/marcos_client/experiment.py` — high-level API for compiling and running
-  sequences.
-- `src/marcos_client/marcos_config.py` — explicit server and gradient-board
-  configuration.
-- `src/marcos_client/server_comms.py` — low-level communication with a MaRCoS
-  server.
-- `src/marcos_client/server_ops.py` — typed server operation definitions.
-- `src/marcos_client/marcompile.py` — sequence compiler.
-- `src/marcos_client/grad_board.py` — gradient-board interfaces.
-- `examples/` — example pulse sequences and CSV plotting tools.
-- `tests/` — simulator and hardware integration tests with their fixtures.
+See the [examples](https://github.com/marcos-mri/marcos/tree/main/client/examples)
+and the MaRCoS wiki for sequence construction and execution examples.

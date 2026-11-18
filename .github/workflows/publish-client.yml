@@ -7,12 +7,13 @@ name: Publish marcos-client to PyPI
 # for `marcos-client` on PyPI:
 #
 #   PyPI project: marcos-client
-#   Owner:        marcos-mri
+#   GitHub owner: marcos-mri
 #   Repository:   marcos
 #   Workflow:     publish-client.yml
 #   Environment:  pypi
 #
-# See https://docs.pypi.org/trusted-publishers/ for the setup UI.
+# PyPI organization ownership is configured separately on PyPI, not in this
+# workflow. See docs/client-development.md for the marcos-mri organization setup.
 #
 # Trigger model
 # ~~~~~~~~~~~~~
@@ -133,7 +134,9 @@ jobs:
       needs.build.outputs.is_release == 'true'
     needs: [build, test-marga-model]
     runs-on: ubuntu-latest
-    environment: pypi
+    environment:
+      name: pypi
+      url: https://pypi.org/p/marcos-client
     permissions:
       id-token: write
     steps:
