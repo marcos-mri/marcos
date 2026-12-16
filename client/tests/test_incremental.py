@@ -114,19 +114,40 @@ class IncrementalCompileTest(unittest.TestCase):
                 self.assertEqual(digest, '7973e12c85c9dc8ac562e1eabb50c3f3de399bae93c8e29ae516abd1eed7603a')
 
     def test_legacy_removed_instruction_warnings_are_unchanged(self):
-        channels = {'tx0_i': channel((100, 500, 700), (0, 0, 1))}
+        channels = {'tx_gate': channel((100, 500, 700), (0, 0, 1))}
         with warnings.catch_warnings(record=True) as caught, patch.object(marcompile, 'max_removed_instructions', 1):
             warnings.simplefilter('always')
             marcompile.dict2bin(channels, GRADE, self.initial, self.latencies)
         self.assertEqual([item.category for item in caught],
                          [marcompile.MarRemovedInstructionWarning, marcompile.MarRemovedInstructionWarning, UserWarning])
         self.assertEqual(str(caught[0].message),
-                         'Instruction at tick 100, buffer 5, value 0x0000, mask 0xffff will have no effect. Skipping...')
+                         'Instruction at tick 100, buffer 15, value 0x0000, mask 0x0001 will have no effect. Skipping...')
         self.assertIn('at tick 500', str(caught[1].message))
         self.assertIn('Fewer than 1 removed-instruction warnings', str(caught[2].message))
 
+    def test_equal_rf_codes_keep_timing_and_one_bit_transitions(self):
+        ticks = np.arange(100, 101_000, 100, dtype=np.int64)
+        codes = np.zeros(ticks.size, dtype=np.uint16)
+        codes[100:200] = 1
+        channels = {name: (ticks, codes) for name in ('tx0_i', 'tx0_q', 'tx1_i', 'tx1_q')}
+        plan = plan_incremental(channels, GRADE, self.initial, self.latencies, target_piece_updates=40)
+        self.assertGreater(plan.piece_count, 1)
+
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', marcompile.MarRemovedInstructionWarning)
+            whole = np.asarray(marcompile.dict2bin(channels, GRADE, self.initial, self.latencies), dtype='<u4')
+            streamed = b''.join(plan.iter_bytes())
+
+        self.assertEqual(streamed, whole.tobytes())
+        rf_writes = [(word >> 24 & 0x7f, word & 0xffff) for word in whole[marcompile.MARGA_BUFS + 1:]
+                     if 0x85 <= word >> 24 <= 0x88]
+        rf_buffers = (marcompile.TX0_I, marcompile.TX0_Q, marcompile.TX1_I, marcompile.TX1_Q)
+        self.assertCountEqual(rf_writes, [(buffer, value) for buffer in rf_buffers for value in (1, 0)])
+        ticks_to_finish = sum((word & 0xffffff) + 3 if word >> 24 == 2 else 1 for word in whole)
+        self.assertEqual(ticks_to_finish, ticks[-1] + marcompile.MARGA_BUFS + 2)
+
     def test_redundant_write_limit_carries_across_pieces(self):
-        channels = {'tx0_i': channel((100, 500, 700), (0, 0, 1))}
+        channels = {'tx_gate': channel((100, 500, 700), (0, 0, 1))}
         plan = plan_incremental(channels, GRADE, self.initial, self.latencies, target_piece_updates=1)
         self.assertEqual(plan.piece_updates, (1, 1, 1))
         with patch.object(marcompile, 'max_removed_instructions', 1):

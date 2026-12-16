@@ -328,10 +328,10 @@ def _cl2bin(changelist, changelist_grad, grad_board, initial_bufs, *, state=None
             buf_diff = (current_bufs[buf] ^ val) & mask
             assert buf_diff & change_masks[buf] == 0, "Tried to set a buffer to two values at once"
             if buf_diff == 0:
-                if buf not in (1, 2):
-                    # gradient buffers will have unneeded instructions
-                    # all the time, so not worth warning the user for
-                    # those
+                if buf not in (GRAD_LSB, GRAD_MSB, TX0_I, TX0_Q, TX1_I, TX1_Q):
+                    # DAC quantization can turn distinct waveform samples into
+                    # identical codes. Skip the write without counting it as
+                    # a diagnostic, but keep the timestamp for scheduling.
                     removed_instruction_warnings.append( "Instruction at tick {:d}, buffer {:d}, value 0x{:04x}, mask 0x{:04x} will have no effect. Skipping...".format(time, buf, val, mask) )
                 continue
             val_masked = val & mask

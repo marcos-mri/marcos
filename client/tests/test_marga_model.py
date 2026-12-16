@@ -390,11 +390,10 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(refl, siml)
 
     def test_removed_instructions_dict(self):
-        """Basic state change on a single buffer, with many more specified
-        events than actual changes, leading to removed instructions and a
-        series of warnings. Dict version"""
+        """Redundant gate writes still warn without changing the RF output."""
         reps = 2000
-        d = {'tx0_i': ( np.arange(100, 100 + reps) , np.array([10000]*reps) )}
+        d = {'tx0_i': (np.array([100]), np.array([10000])),
+             'tx_gate': (np.arange(100, 100 + reps), np.zeros(reps, dtype=np.uint16))}
         with self.assertWarns( mc.MarRemovedInstructionWarning,
                                msg="expected marcompile warning not observed") as cmu:
             refl, siml = compare_dict(d, "test_single", self.s, self.p)
