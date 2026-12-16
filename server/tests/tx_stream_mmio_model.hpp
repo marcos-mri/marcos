@@ -38,7 +38,7 @@ public:
         stop = false;
         rx_events.clear();
         rx_value = 0;
-        issue = next_sample = never;
+        issue = next_sample = pending_fence = never;
         sample_ticks = 512;
     }
 
@@ -56,6 +56,11 @@ public:
             expected.push_back(read_word(expected_end));
         }
         arrived_final = final;
+    }
+
+    void mark_fence(std::size_t ordinal) {
+        require(pending_fence == never, "A pending FINISH fence was not written");
+        pending_fence = ordinal;
     }
 
     bool idle() const { return state == 0 && control == 0; }
@@ -125,6 +130,7 @@ private:
     unsigned control = 0, state = 0, rx_value = 0, sample_ticks = 512;
     std::uint32_t gradient_msb = 0;
     std::uint64_t start = 0, issue = never, next_sample = never;
+    std::size_t pending_fence = never;
     bool streaming = false, stop = false, arrived_final = true, fast_clock = false, skip_samples = false;
 
     std::uint32_t expected_word(std::size_t ordinal) const {
@@ -148,8 +154,12 @@ private:
         }
         const auto ordinal = committed + ((index + ring - committed % ring) % ring);
         require(ordinal < ring || decoded >= ordinal - ring + 4, "Overwrite of a live BRAM slot");
-        if (streaming && word == finish && (!arrived_final || ordinal + 1 < expected_end)) {
+        if (pending_fence != never) {
+            // A fence and the actual final instruction use the same opcode.
+            require(streaming && word == finish && ordinal == pending_fence,
+                    "Unexpected pending-instruction FINISH fence");
             require(ordinal <= expected_end, "Sentinel beyond the validated input");
+            pending_fence = never;
             memory[index] = {never, finish};
             return;
         }

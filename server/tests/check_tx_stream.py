@@ -833,6 +833,8 @@ int main(int argc, char *argv[]) {
                 ::mm->append_general([&](std::size_t ordinal) { return tx_stream->word(ordinal); },
                                      tx_stream->available() / 4, tx_stream->finalized());
 \t\t\t\ttotal_bytes_to_copy = tx_stream->total();''')
+    substitute(hardware, 'store(end, tx_stream_ingress::finish);',
+               '::mm->mark_fence(end);\n\t\t\t\t\t\tstore(end, tx_stream_ingress::finish);')
     substitute(hardware, '\t\t\told_pc = pc;', '''            if (!finished && bytes_to_copy <= 0) ::mm->step();
 \t\t\told_pc = pc;''')
     subprocess.run([zig, 'cc', '-O3', '-c', 'mpack/mpack.c', '-o', 'mpack.o'], cwd=source, check=True, timeout=180)
