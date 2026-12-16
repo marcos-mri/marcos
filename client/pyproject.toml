@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "marcos-client"
-version = "1.1.0"
+version = "1.2.0"
 description = "Python client for the MaRCoS MRI control system (server communication, sequence compiler and Experiment API)."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.15"
